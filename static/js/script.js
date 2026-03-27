@@ -58,11 +58,11 @@ function generateRandomString(length) {
 
 function getSavedEmail() {
     const saved = localStorage.getItem('temp_mail_address');
-    if (saved && saved.includes('@bbinl.site')) {
+    if (saved && saved.includes('@')) {
         return saved;
     }
     const hash = window.location.hash.substring(1);
-    if (hash && hash.includes('@bbinl.site')) {
+    if (hash && hash.includes('@')) {
         return hash;
     }
     return null;
@@ -84,10 +84,14 @@ function addToHistory(email) {
 
 function generateNewEmail() {
     const randomName = generateRandomString(8);
-    let domain = 'bbinl.site';
+    let domain = '';
     if (domainSelect && domainSelect.options && domainSelect.options.length > 0) {
         const randomIndex = Math.floor(Math.random() * domainSelect.options.length);
         domain = domainSelect.options[randomIndex].value;
+    } else {
+        // Fallback if no domains loaded yet
+        emailInputText.textContent = "Loading...";
+        return;
     }
     const newEmail = `${randomName}@${domain}`;
     emailInputText.textContent = newEmail;
@@ -507,7 +511,12 @@ function submitInputModal() {
         cleanAlias = generateRandomString(8);
     }
 
-    const domain = domainSelect ? domainSelect.value : 'bbinl.site';
+    const domain = domainSelect && domainSelect.value ? domainSelect.value : '';
+    if (!domain) {
+        inputModalError.textContent = "No domain available.";
+        inputModalError.classList.remove('hidden');
+        return;
+    }
     const newEmail = `${cleanAlias}@${domain}`;
     emailInputText.textContent = newEmail;
     saveEmail(newEmail);
@@ -579,7 +588,7 @@ if (privacyNotice && closePrivacyBtn) {
 if (customDomainBtn) {
     customDomainBtn.addEventListener('click', () => {
         const randomAlias = generateRandomString(12);
-        const domain = domainSelect ? domainSelect.value : 'bbinl.site';
+        const domain = domainSelect && domainSelect.value ? domainSelect.value : 'domain.err';
         const forwardAddr = `${randomAlias}@${domain}`;
         forwardingAddressCode.textContent = forwardAddr;
 
@@ -677,6 +686,10 @@ fetch('/api/domains/public', { headers: reqHeaders })
             domainSelect.innerHTML = domains.map(d => `<option value="${d}">${d}</option>`).join('');
             if (domains.length > 1 && domainGenerateBtn) {
                 domainGenerateBtn.classList.remove('hidden');
+            }
+            // If no email is set, trigger generation now that domains are loaded
+            if (emailInputText.textContent === "Loading...") {
+                generateNewEmail();
             }
         }
     });

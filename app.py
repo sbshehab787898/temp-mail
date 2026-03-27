@@ -21,9 +21,7 @@ if not supabase_url or not supabase_key:
 
 supabase: Client = create_client(supabase_url, supabase_key)
 
-SYSTEM_DOMAINS = {
-    "bbinl.site": "Public Domain"
-}
+SYSTEM_DOMAINS = {}
 
 @app.after_request
 def add_header(response):

@@ -19,7 +19,7 @@ function loadDomains() {
     .then(data => {
         const tbody = document.getElementById('domains-list');
         if (!data || data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-12 text-center text-slate-400 font-medium bg-slate-50">No domains integrated yet. Click "Add Domain" to get started.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-12 text-center text-slate-400 font-medium bg-slate-50/10 rounded-2xl">No domains integrated yet. Click "Add Domain" to get started.</td></tr>';
             return;
         }
         let html = '';
